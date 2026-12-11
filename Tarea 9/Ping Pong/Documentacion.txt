@@ -1,0 +1,44 @@
+1. Inicializar la interfaz TUI
+Se enciende la librería gráfica de terminal (ncurses). Se configura para:
+- Ocultar el cursor del parpadeo.
+- Desactivar el "eco" (que no se impriman las teclas que presionas).
+- Lectura de teclado sin pausa (modo no bloqueante), para que el juego siga corriendo aunque no presiones nada.
+- Definir colores para paletas, pelota y texto.
+2. Definir los objetos del juego
+Se crean estructuras (structs) para guardar:
+- Jugador 1 (pala izquierda): posición x, y, ancho, alto y puntuación.
+- Jugador 2 (pala derecha): posición x, y, ancho, alto y puntuación.
+- Pelota: posición x, y y velocidad vx, vy (dirección horizontal y vertical).
+- Variables para saber si el juego terminó y quién ganó (meta: 5 puntos).
+3. Colocar todo en su posición inicial
+- Pala 1 en el borde izquierdo, centrada verticalmente.
+- Pala 2 en el borde derecho, centrada verticalmente.
+- Pelota en el centro de la pantalla, con dirección horizontal aleatoria (izquierda o derecha) y ligera inclinación vertical.
+4. Bucle principal del juego
+Se repite hasta que alguien gane o el usuario salga con la tecla Q. En cada ciclo:
+4a. Leer el teclado
+- Jugador 1: W sube, S baja.
+- Jugador 2: O sube, L baja.
+- Q sale del juego. R reinicia si ya hay ganador.
+4b. Mover las paletas
+Las paletas se desplazan arriba/abajo según la tecla, pero no pueden salir de los bordes superior e inferior de la pantalla.
+4c. Mover la pelota
+Se suma la velocidad a su posición actual (x += vx, y += vy).
+4d. Detectar colisiones
+- Techo o suelo: la pelota rebota (se invierte vy).
+- Pala del jugador 1 o 2: rebota horizontalmente (se invierte vx) y se empuja ligeramente para que no quede "atrapada" dentro de la pala. Según en qué parte de la pala golpee (arriba, centro o abajo), la pelota sale con un ángulo distinto.
+- Sale por la izquierda: punto para el Jugador 2.
+- Sale por la derecha: punto para el Jugador 1.
+- Alcanzar 5 puntos: se declara ganador y se detiene el juego.
+4e. Dibujar en pantalla
+Se limpia la pantalla y se vuelve a dibujar:
+- Bordes (#).
+- Línea central dividida (:).
+- Las dos paletas (|).
+- La pelota (O).
+- Puntuación de ambos jugadores en el centro.
+- Mensaje de "GANADOR" si el juego terminó.
+4f. Refrescar y controlar velocidad
+Se actualiza la terminal y se espera un breve instante (~60 ms) para que el juego no corra demasiado rápido.
+5. Finalizar
+Al salir del bucle, se apaga ncurses (endwin) para devolver la terminal a su estado normal.

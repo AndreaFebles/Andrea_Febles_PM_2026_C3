@@ -1,0 +1,71 @@
+2. Procesos paso a paso del juego de ajedrez (TUI)
+Fase A: Inicialización de la consola TUI
+1. Obtener el identificador (handle) de la consola de Windows.
+2. Ocultar el cursor parpadeante para que no estorbe visualmente.
+3. Limpiar la pantalla.
+4. (Opcional) Configurar la consola para UTF-8 si se quieren símbolos Unicode de piezas (♔ ♕ ♖ ♗ ♘ ♙); de lo contrario, usar letras ASCII (K Q R B N P) para evitar problemas de codificación en Windows.
+5. Definir colores de consola para casillas claras, oscuras, selección y piezas.
+Fase B: Estructuras de datos del juego
+Se crearán estructuras para representar:
+- Tipo de pieza: Vacío, Peón, Torre, Caballo, Alfil, Reina, Rey.
+- Color: Blanca o Negra.
+- Casilla del tablero: 8×8, cada una puede contener una pieza o estar vacía.
+- Estado de la pieza: si se ha movido antes (necesario para el enroque y el doble avance inicial del peón).
+- Variables globales:
+- Tablero Pieza tablero[8][8].
+- Turno actual (empiezan las blancas).
+- Casilla seleccionada por el cursor (fila, columna).
+- Indicador de juego terminado y motivo (jaque mate, ahogado, abandono).
+Fase C: Colocación inicial de las piezas
+Se llena el tablero en la posición estándar de ajedrez:
+- Filas superiores (y inferiores) con piezas mayores: Torre, Caballo, Alfil, Reina, Rey, Alfil, Caballo, Torre.
+- Fila siguiente con peones.
+- Blancas en la parte inferior, negras en la superior (o viceversa según se decida visualizar).
+Fase D: Dibujar la interfaz (TUI)
+En cada ciclo se redibuja:
+1. Tablero 8×8: casillas alternadas en color claro y oscuro.
+2. Coordenadas: letras (a–h) en columnas y números (1–8) en filas.
+3. Piezas: su símbolo en la casilla correspondiente, con color según bando.
+4. Resaltado: la casilla donde está el cursor y, si hay una pieza seleccionada, las casillas a las que puede moverse.
+5. Información: turno actual ("Turno: Blancas" / "Turno: Negras") y mensajes de estado ("¡Jaque!", "Jaque mate", "Tablas").
+6. Instrucciones: teclas de control.
+Fase E: Lectura de teclado (no bloqueante)
+El juego no se detiene esperando que el usuario presione una tecla. Se usa _kbhit() para detectar si hay una tecla presionada y _getch() para leerla:
+- Flechas o WASD: mover el cursor por el tablero.
+- Enter / Espacio: seleccionar una pieza y confirmar el movimiento a una casilla destino.
+- Q: salir del juego.
+- R (opcional): reiniciar partida.
+Fase F: Validación de movimientos (el núcleo del juego)
+Antes de aceptar un movimiento, el programa verificará:
+1. Pertenencia: la casilla de origen debe tener una pieza del color cuyo turno es.
+2. Reglas de movimiento por pieza:
+- Peón: avanza 1 casilla hacia adelante (2 desde su posición inicial), captura en diagonal, no puede moverse hacia atrás.
+- Torre: cualquier distancia en línea recta (horizontal o vertical), sin saltar piezas intermedias.
+- Caballo: salto en "L" (2 casillas en un eje y 1 en el otro), puede saltar sobre otras piezas.
+- Alfil: cualquier distancia en diagonal, sin saltar piezas.
+- Reina: como torre y alfil combinados.
+- Rey: 1 casilla en cualquier dirección.
+3. No dejar al propio rey en jaque: un movimiento que exponga al rey del jugador a ser capturado es ilegal.
+4. Reglas especiales:
+- Enroque: rey y torre de ese lado no se han movido, no hay piezas entre ellos, el rey no pasa ni termina en casilla atacada.
+- Al paso: captura especial de peón justo después de un doble avance del peón rival.
+- Promoción: si un peón llega a la última fila, el jugador elige a qué pieza se convierte (generalmente Reina).
+Fase G: Ejecutar el cambio de turno
+Si el movimiento es válido:
+1. Se mueve la pieza en el tablero.
+2. Se marca la pieza como "ya se movió" (si aplica).
+3. Se cambia el turno (Blancas → Negras o viceversa).
+4. Se verifica si el rey del oponente está ahora en jaque.
+5. Se verifica si el oponente tiene movimientos legales disponibles:
+- Si está en jaque y no puede salir → Jaque mate, termina el juego.
+- Si no está en jaque pero no tiene movimientos legales → Ahogado (tablas).
+Fase H: Bucle principal
+Se repite hasta que el usuario salga o termine el juego:
+1. Leer entrada del teclado.
+2. Actualizar estado (mover cursor, seleccionar pieza, intentar movimiento, validar reglas).
+3. Dibujar tablero e interfaz.
+4. Esperar un breve intervalo (ej. 50–100 ms) para no saturar la CPU.
+Fase I: Finalización
+- Mostrar mensaje final (ganador o tablas).
+- Esperar que el usuario presione una tecla.
+- Restaurar la consola y salir del programa.

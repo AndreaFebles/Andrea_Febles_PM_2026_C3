@@ -1,0 +1,8 @@
+# depslib dependency file v1.0
+1796946510 source:c:\users\andre\onedrive\desktop\yiju\andrea_febles_pm_2026_c3\tarea 9\ping pong\ping pong\main.c
+	<stdio.h>
+	<stdlib.h>
+	<time.h>
+	<windows.h>
+	<conio.h>
+

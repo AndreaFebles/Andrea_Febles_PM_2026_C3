@@ -1,0 +1,9 @@
+# depslib dependency file v1.0
+1796950375 source:c:\users\andre\onedrive\desktop\yiju\andrea_febles_pm_2026_c3\tarea 9\ajedrez\ajedrez\main.c
+	<stdio.h>
+	<stdlib.h>
+	<stdbool.h>
+	<string.h>
+	<windows.h>
+	<conio.h>
+
